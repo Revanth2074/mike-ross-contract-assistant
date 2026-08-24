@@ -105,7 +105,14 @@ def determine_recommendation(
     return "READY_FOR_REVIEW"
 
 
-def contract_status(overall_score: float, low_max: float = 3.0, moderate_max: float = 6.5) -> str:
+def contract_status(
+    overall_score: float,
+    low_max: float = 3.0,
+    moderate_max: float = 6.5,
+    high_count: int = 0,
+) -> str:
+    if high_count >= 2:
+        return "high_risk"
     if overall_score <= low_max:
         return "low_risk"
     if overall_score <= moderate_max:

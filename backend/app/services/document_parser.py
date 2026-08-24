@@ -73,15 +73,10 @@ def split_into_sections(raw_text: str) -> List[ParsedSection]:
             end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
             chunk = text[start:end].strip()
             ref = m.group(0).strip()[:80] or f"Section {i+1}"
-            if len(chunk) < MIN_SECTION_CHARS and sections:
-                # Too short to stand alone (e.g. a one-sentence Governing Law
-                # clause) — fold it into the previous section rather than
-                # silently dropping its text, so no clause ever disappears.
-                prev = sections[-1]
-                sections[-1] = ParsedSection(
-                    index=prev.index, ref=prev.ref, text=f"{prev.text}\n\n{ref}\n{chunk}"
-                )
-            else:
+            if chunk:
+                # A detected heading is a stronger boundary signal than
+                # section length. Keep short clauses separate so citations
+                # retain the clause's own heading instead of the previous one.
                 sections.append(ParsedSection(index=len(sections), ref=ref, text=chunk))
 
     if not sections:

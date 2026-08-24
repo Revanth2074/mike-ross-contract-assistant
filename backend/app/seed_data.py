@@ -10,7 +10,7 @@ PLAYBOOK_RULES = [
     dict(clause_type="Limitation of Liability", severity_band="high",
          rule_text="Liability must be capped at a defined multiple of fees paid (typically 12 months' fees). "
                     "Uncapped or unlimited liability for either party is a red flag requiring legal review.",
-         red_flag_pattern="unlimited liability|uncapped|no limitation"),
+         red_flag_pattern="liabilit(?:y|ies).{0,100}(?:unlimited|uncapped|no limitation)|unlimited liability|uncapped"),
     dict(clause_type="Limitation of Liability", severity_band="medium",
          rule_text="Mutual liability caps are preferred over one-sided caps that only protect the vendor.",
          red_flag_pattern="vendor's liability shall not exceed|company shall have no liability"),
@@ -25,7 +25,7 @@ PLAYBOOK_RULES = [
     dict(clause_type="Termination", severity_band="medium",
          rule_text="Termination-for-convenience notice periods under 30 days are a moderate risk — insufficient "
                     "time to transition vendors or find alternatives.",
-         red_flag_pattern="terminate.{0,40}(immediately|without notice|5 days|10 days|15 days)"),
+         red_flag_pattern="terminate.{0,100}(immediately|without notice|5 days|10 days|15 days)"),
     dict(clause_type="Termination", severity_band="high",
          rule_text="Silent or automatic renewal clauses without a clear opt-out notice window (60+ days) are a "
                     "high-severity trap — they lock the company into unwanted renewal terms.",

@@ -14,6 +14,7 @@ and risk-flagging run in parallel across contract sections" requirement.
 """
 import json
 import logging
+import re
 from typing import Any, Dict, List
 
 from app.database import SessionLocal
@@ -93,7 +94,7 @@ def extract_node(state: Dict[str, Any]) -> Dict[str, Any]:
             result = call_json_llm(
                 EXTRACT_SYSTEM_PROMPT, user_prompt, model=state.get("model"), temperature=0.1, max_tokens=1500
             )
-            clauses = result.get("clauses", [])
+            clauses = _validate_extracted_clauses(state["section_text"], result.get("clauses", []))
         except Exception as e:  # noqa: BLE001 — a single section failing must not kill the run
             logger.error("extract_node failed for section %s: %s", state["section_ref"], e)
             clauses = []
@@ -111,54 +112,110 @@ def extract_node(state: Dict[str, Any]) -> Dict[str, Any]:
         db.close()
 
 
+def _source_verbatim_span(section_text: str, proposed_span: Any) -> str | None:
+    if not isinstance(proposed_span, str):
+        return None
+    proposed = proposed_span.strip()
+    if len(proposed) < 20:
+        return None
+
+    exact_start = section_text.find(proposed)
+    if exact_start >= 0:
+        return section_text[exact_start : exact_start + len(proposed)]
+
+    casefold_start = section_text.casefold().find(proposed.casefold())
+    if casefold_start >= 0:
+        return section_text[casefold_start : casefold_start + len(proposed)]
+
+    # PDF extraction can alter line wrapping. Accept whitespace differences
+    # only when the resulting span still maps directly to source characters.
+    pieces = [re.escape(piece) for piece in proposed.split()]
+    if not pieces:
+        return None
+    match = re.search(r"\s+".join(pieces), section_text, flags=re.IGNORECASE)
+    return match.group(0) if match else None
+
+
+def _validate_extracted_clauses(section_text: str, clauses: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    validated: List[Dict[str, Any]] = []
+    for clause in clauses:
+        clause_type = clause.get("clause_type")
+        if clause_type not in CLAUSE_CATEGORIES:
+            continue
+        source_span = _source_verbatim_span(section_text, clause.get("text_span"))
+        if source_span is None:
+            continue
+        try:
+            confidence = float(clause.get("confidence", 0.0))
+        except (TypeError, ValueError):
+            confidence = 0.0
+        validated.append(
+            {
+                "clause_type": clause_type,
+                "text_span": source_span,
+                "confidence": min(1.0, max(0.0, confidence)),
+            }
+        )
+    return validated
+
+
 # ------------------------------------------------------------ risk (PAR) --
-RISK_SYSTEM_PROMPT = """You are the risk-flagging agent inside "Mike Ross". You are given ONE section \
-of a vendor contract and a set of rules retrieved from the firm's INTERNAL RISK PLAYBOOK. Your job is \
-to check whether this section's text violates or triggers any of the GIVEN rules — never apply a \
-generic notion of "legal risk" that isn't grounded in one of these rules.
+def _triggered_rule_matches(section_text: str, rules: List[Any]) -> List[tuple[Any, re.Match[str]]]:
+    matches: List[tuple[Any, re.Match[str]]] = []
+    for rule in rules:
+        pattern = getattr(rule, "red_flag_pattern", None)
+        if not pattern:
+            continue
+        try:
+            match = re.search(pattern, section_text, flags=re.IGNORECASE | re.DOTALL)
+        except re.error as exc:
+            logger.warning("Skipping invalid playbook regex for rule %s: %s", getattr(rule, "id", "?"), exc)
+            continue
+        if match:
+            matches.append((rule, match))
+    return matches
 
-Rules:
-- Only flag a risk if you can cite the specific playbook_rule_id it relates to.
-- source_span must be a verbatim quote from the section that triggered the flag.
-- severity must be exactly one of: low, medium, high — use the rule's own severity_band as your anchor,
-  adjusting only if the section's specific language is clearly more or less severe than the rule assumes.
-- If nothing in the provided rules is triggered, return an empty list. Do not invent a risk just to have
-  something to report — false positives erode the legal team's trust in every flag this system raises.
 
-Respond with ONLY a JSON object, no markdown fences, no commentary:
-{"risks": [{"clause_type": "...", "severity": "low|medium|high", "playbook_rule_id": "...", \
-"rationale": "...", "source_span": "..."}]}
-"""
+def _sentence_containing_match(section_text: str, match: re.Match[str]) -> str:
+    left_boundaries = [section_text.rfind(mark, 0, match.start()) for mark in (".", "!", "?", "\n")]
+    start = max(left_boundaries) + 1
+    right_boundaries = [
+        index
+        for mark in (".", "!", "?", "\n")
+        if (index := section_text.find(mark, match.end())) >= 0
+    ]
+    end = min(right_boundaries) + 1 if right_boundaries else len(section_text)
+    return section_text[start:end].strip()
+
+
+def _evaluate_pattern_risks(section_text: str, rules: List[Any], section_ref: str) -> List[Dict[str, Any]]:
+    """Convert only explicit playbook-pattern matches into risk flags.
+
+    The LLM is intentionally not the authority for deterministic trigger
+    conditions. Rules without a pattern describe contract-wide absence or
+    policy decisions and cannot be proven from one section, so they are left
+    to the summarizer's contract-wide absence analysis.
+    """
+    risks: List[Dict[str, Any]] = []
+    for rule, match in _triggered_rule_matches(section_text, rules):
+        risks.append(
+            {
+                "clause_type": rule.clause_type,
+                "severity": rule.severity_band,
+                "playbook_rule_id": rule.id,
+                "rationale": rule.rule_text,
+                "source_span": _sentence_containing_match(section_text, match),
+                "section_ref": section_ref,
+            }
+        )
+    return risks
 
 
 def risk_node(state: Dict[str, Any]) -> Dict[str, Any]:
     db = SessionLocal()
     try:
         rules = retrieve_playbook_rules(db, state["section_text"], top_k=5)
-        rules_block = (
-            "\n".join(
-                f'- id={r.id} | clause_type={r.clause_type} | severity_band={r.severity_band} | rule: {r.rule_text}'
-                for r in rules
-            )
-            or "(no relevant playbook rules retrieved)"
-        )
-
-        user_prompt = (
-            f"Internal risk playbook rules retrieved for this section:\n{rules_block}\n\n"
-            f"--- Section to analyze ---\n{state['section_text']}"
-        )
-
-        try:
-            result = call_json_llm(
-                RISK_SYSTEM_PROMPT, user_prompt, model=state.get("model"), temperature=0.1, max_tokens=1500
-            )
-            risks = result.get("risks", [])
-        except Exception as e:  # noqa: BLE001
-            logger.error("risk_node failed for section %s: %s", state["section_ref"], e)
-            risks = []
-
-        for r in risks:
-            r["section_ref"] = state["section_ref"]
+        risks = _evaluate_pattern_risks(state["section_text"], rules, state["section_ref"])
 
         return {
             "risk_results": [
@@ -271,7 +328,8 @@ def summarize_node(state: Dict[str, Any]) -> Dict[str, Any]:
         model_used = state.get("model")
 
     recommendation_code = recommendation.determine_recommendation(metadata, absence, risk_matrix, risks)
-    status = recommendation.contract_status(risk_matrix["overall_score"])
+    high_count = sum(1 for risk in risks if risk.get("severity") == "high")
+    status = recommendation.contract_status(risk_matrix["overall_score"], high_count=high_count)
 
     return {
         "metadata": metadata,

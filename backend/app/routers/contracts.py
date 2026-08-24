@@ -1,6 +1,5 @@
 import hashlib
 import logging
-from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
@@ -9,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.database import get_db
 from app.graph.build_graph import run_pipeline
-from app.models import Clause, Contract, Execution, RiskFlag
+from app.models import Clause, Contract, Execution, RiskFlag, utc_now
 from app.schemas import AnalyzeTextRequest, ExecutionOut
 from app.services.document_parser import extract_text
 
@@ -65,13 +64,12 @@ def _run_and_record(db: Session, contract: Contract, raw_text: str, model: Optio
     db.commit()
     db.refresh(execution)
 
-    started = datetime.utcnow()
     try:
         result = run_pipeline(contract_id=contract.id, raw_text=raw_text, model=model)
         _persist_result(db, contract.id, result)
 
         execution.status = "done"
-        execution.completed_at = datetime.utcnow()
+        execution.completed_at = utc_now()
         execution.model_used = result.get("model_used", model)
         execution.node_trace = [
             {"name": "ingest_node", "status": "done"},
@@ -94,7 +92,7 @@ def _run_and_record(db: Session, contract: Contract, raw_text: str, model: Optio
     except Exception as e:  # noqa: BLE001 — never let the pipeline 500 the request, record it instead
         logger.exception("Pipeline failed for contract %s", contract.id)
         execution.status = "error"
-        execution.completed_at = datetime.utcnow()
+        execution.completed_at = utc_now()
         execution.error = str(e)
         contract.status = "error"
 

@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import (
     Boolean,
@@ -24,6 +24,11 @@ def gen_id() -> str:
     return str(uuid.uuid4())
 
 
+def utc_now() -> datetime:
+    """Return UTC as a naive datetime for the existing database columns."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
 class Contract(Base):
     __tablename__ = "contracts"
 
@@ -31,7 +36,7 @@ class Contract(Base):
     filename = Column(String, nullable=True)
     text_hash = Column(String, index=True, nullable=True)
     status = Column(String, default="uploaded")  # uploaded | processing | done | error
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     sections = relationship("ContractSection", back_populates="contract", cascade="all, delete-orphan")
     clauses = relationship("Clause", back_populates="contract", cascade="all, delete-orphan")
@@ -120,7 +125,7 @@ class Execution(Base):
     contract_id = Column(String, ForeignKey("contracts.id"), index=True)
     status = Column(String, default="running")  # running | done | error
     model_used = Column(String, nullable=True)
-    started_at = Column(DateTime, default=datetime.utcnow)
+    started_at = Column(DateTime, default=utc_now)
     completed_at = Column(DateTime, nullable=True)
     node_trace = Column(JSON, default=list)  # [{name, status, duration_ms}]
     result = Column(JSON, nullable=True)
@@ -140,6 +145,6 @@ class ConversationMessage(Base):
     thread_id = Column(String, index=True, default="default")
     role = Column(String)  # user | assistant
     content = Column(Text)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     contract = relationship("Contract", back_populates="messages")

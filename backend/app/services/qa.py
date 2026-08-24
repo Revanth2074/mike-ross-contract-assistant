@@ -10,6 +10,7 @@ re-interpreted), so a challenge to a flag re-grounds from the same
 extracted evidence instead of the model inventing a new justification —
 this is the "cross-examinable" behavior from the Mike Ross persona design.
 """
+import re
 from typing import List
 
 from sqlalchemy.orm import Session
@@ -23,11 +24,57 @@ summary you already produced, plus the recent conversation. Answer ONLY from thi
 re-interpret the contract from scratch, never invent a clause or risk that isn't in the data provided. \
 If the data doesn't cover the question, say so plainly rather than guessing.
 
+Conversation history is valid grounding. Resolve references such as "that clause" from the recent turns. \
+If asked about a previous question or answer, quote the requested prior turn rather than answering that \
+old question again.
+
 Respond with ONLY JSON: {"answer": "...", "grounded_on": ["<clause_type or risk id you drew from>"]}
 """
 
+_PREVIOUS_QUESTION_PATTERNS = (
+    r"\b(?:what|which)\s+(?:was|is)\s+my\s+(?:immediately\s+)?(?:previous|last)\s+question\b",
+    r"\bwhat\s+did\s+i\s+ask\s+(?:immediately\s+)?(?:before|previously|last)\b",
+    r"\b(?:repeat|recall)\s+my\s+(?:previous|last)\s+question\b",
+)
+
+
+def _is_previous_question_request(question: str) -> bool:
+    normalized = " ".join(question.lower().split())
+    return any(re.search(pattern, normalized) for pattern in _PREVIOUS_QUESTION_PATTERNS)
+
+
+def _save_exchange(
+    db: Session,
+    contract_id: str,
+    thread_id: str,
+    question: str,
+    answer: str,
+) -> None:
+    db.add(ConversationMessage(contract_id=contract_id, thread_id=thread_id, role="user", content=question))
+    db.add(ConversationMessage(contract_id=contract_id, thread_id=thread_id, role="assistant", content=answer))
+    db.commit()
+
 
 def answer_question(db: Session, contract_id: str, thread_id: str, question: str, model: str | None) -> dict:
+    recent_desc: List[ConversationMessage] = (
+        db.query(ConversationMessage)
+        .filter(ConversationMessage.contract_id == contract_id, ConversationMessage.thread_id == thread_id)
+        .order_by(ConversationMessage.created_at.desc())
+        .limit(20)
+        .all()
+    )
+    history = list(reversed(recent_desc))
+
+    if _is_previous_question_request(question):
+        previous_question = next((m.content for m in reversed(history) if m.role == "user"), None)
+        answer = (
+            f'Your immediately previous question was: "{previous_question}"'
+            if previous_question
+            else "There is no previous question in this conversation yet."
+        )
+        _save_exchange(db, contract_id, thread_id, question, answer)
+        return {"answer": answer, "grounded_on": ["Conversation history"]}
+
     clauses = db.query(Clause).filter(Clause.contract_id == contract_id).all()
     risks = db.query(RiskFlag).filter(RiskFlag.contract_id == contract_id).all()
     latest_execution = (
@@ -46,13 +93,6 @@ def answer_question(db: Session, contract_id: str, thread_id: str, question: str
         for r in risks
     ) or "(no risks flagged)"
 
-    history: List[ConversationMessage] = (
-        db.query(ConversationMessage)
-        .filter(ConversationMessage.contract_id == contract_id, ConversationMessage.thread_id == thread_id)
-        .order_by(ConversationMessage.created_at.asc())
-        .limit(20)
-        .all()
-    )
     history_block = "\n".join(f"{m.role}: {m.content}" for m in history) or "(no prior messages)"
 
     user_prompt = (
@@ -63,8 +103,6 @@ def answer_question(db: Session, contract_id: str, thread_id: str, question: str
         f"New question: {question}"
     )
 
-    db.add(ConversationMessage(contract_id=contract_id, thread_id=thread_id, role="user", content=question))
-
     try:
         result = call_json_llm(QA_SYSTEM_PROMPT, user_prompt, model=model, temperature=0.1, max_tokens=600)
         answer = result.get("answer", "I don't have grounded information to answer that.")
@@ -73,7 +111,6 @@ def answer_question(db: Session, contract_id: str, thread_id: str, question: str
         answer = f"I couldn't reach the model to answer that (error: {e}). Please try again."
         grounded_on = []
 
-    db.add(ConversationMessage(contract_id=contract_id, thread_id=thread_id, role="assistant", content=answer))
-    db.commit()
+    _save_exchange(db, contract_id, thread_id, question, answer)
 
     return {"answer": answer, "grounded_on": grounded_on}

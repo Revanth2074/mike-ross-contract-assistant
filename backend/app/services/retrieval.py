@@ -3,13 +3,14 @@ RAG retrieval layer. Both agents ground themselves through this module:
   - extract_node -> retrieve_precedents()  (template/precedent library)
   - risk_node    -> retrieve_playbook_rules()  (internal risk playbook)
 
-Embeddings and their metadata stay in the same Postgres instance as the rest
-of the app. The starter corpus is deliberately small, so cosine-distance
-ranking in application code is portable and avoids a separate vector service.
+Embeddings and their metadata stay in the same relational database as the
+rest of the app. The starter corpus is deliberately small, so cosine-distance
+ranking in application code remains portable and avoids a separate vector service.
 """
-import numpy as np
+import re
 from typing import List
 
+import numpy as np
 from sqlalchemy.orm import Session
 
 from app.models import PlaybookRule, Precedent
@@ -34,18 +35,25 @@ def retrieve_playbook_rules(db: Session, query_text: str, top_k: int = 4) -> Lis
     query_vec = embed_one(query_text)
     all_rules = db.query(PlaybookRule).all()
     all_rules.sort(key=lambda r: calculate_cosine_distance(r.embedding, query_vec))
-    return all_rules[:top_k]
 
+    # A semantic top-k shortlist can miss a rule whose literal trigger is
+    # present in the section. Exact playbook matches are mandatory candidates;
+    # semantic ranking fills the remaining slots for contextual calibration.
+    triggered: List[PlaybookRule] = []
+    for rule in all_rules:
+        pattern = rule.red_flag_pattern
+        if not pattern:
+            continue
+        try:
+            if re.search(pattern, query_text, flags=re.IGNORECASE | re.DOTALL):
+                triggered.append(rule)
+        except re.error:
+            continue
 
-def retrieve_playbook_rules_by_category(db: Session, clause_type: str, top_k: int = 4) -> List[PlaybookRule]:
-    """Prefer an exact category match first (this is how the risk agent is
-    told to check 'does this violate rule X for THIS clause type' rather
-    than a generic semantic match), falling back to semantic search over
-    all rules when a category has no dedicated entries."""
-    exact = db.query(PlaybookRule).filter(PlaybookRule.clause_type == clause_type).all()
-    if exact:
-        return exact[:top_k]
-    return retrieve_playbook_rules(db, clause_type, top_k=top_k)
+    triggered_ids = {rule.id for rule in triggered}
+    semantic_fill = [rule for rule in all_rules if rule.id not in triggered_ids]
+    remaining = max(0, top_k - len(triggered))
+    return triggered + semantic_fill[:remaining]
 
 
 def retrieve_precedents(db: Session, query_text: str, top_k: int = 4) -> List[Precedent]:

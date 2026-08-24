@@ -1,135 +1,220 @@
-# Mike Ross — Enterprise Vendor Contract Review Assistant
+# Mike Ross — Vendor Contract Review Assistant
 
-A multi-agent contract review copilot built for the Agentic AI & RAG Capstone (Problem Statement 6).
-Reads a vendor contract the way a sharp, playbook-fluent legal associate would: extract the clauses
-that matter, flag what's risky against the firm's own risk playbook, and hand back a severity-ranked
-brief the legal team can trust — and cross-examine.
+Mike Ross is a local, multi-agent vendor-contract review application built for the Agentic AI & RAG Capstone (Problem Statement 6). It accepts searchable PDFs or plain text, extracts 15 contract clause categories, checks explicit language against an internal playbook, produces a severity-ranked report, and supports grounded follow-up questions with per-contract conversation memory.
 
-This is a **hybrid rebuild** combining the best parts of two starter repos:
+> This project assists contract review; it does not provide legal advice. A qualified reviewer should approve material legal decisions.
 
-| From `enterprise-contract-risk-assistant` | From `Contract-Review-Assistant` |
-|---|---|
-| Deterministic recommendation engine & risk-matrix logic (ported to Python, `app/services/recommendation.py`) | Folder shape / FastAPI-first intent — otherwise rebuilt, as it had no working LLM calls, no RAG, and no real analysis logic |
-| OpenAI-compatible LLM-provider pattern | — |
-| The idea of an execution record capturing node status per run | — |
+## What works
 
-Everything else — the LangGraph parallel/sequential graph, the embedding-backed RAG layer (missing in both
-source repos), the internal risk playbook, the frontend model switcher — is new, built specifically
-to satisfy the problem statement's rubric, workflow, and stack requirements below.
+- Native FastAPI backend and React/TypeScript frontend; Docker is not required or included.
+- Searchable PDF and `.txt` uploads up to 15 MB, plus pasted contract text.
+- LangGraph workflow: sequential ingestion, parallel clause extraction and risk evaluation per section, then sequential summarization.
+- Local `BAAI/bge-small-en-v1.5` embeddings with SQL-backed precedent and playbook retrieval.
+- NVIDIA Build API as the primary LLM provider, with a configurable NVIDIA model fallback chain.
+- SQLite by default for zero-setup local use; PostgreSQL can be selected with `DATABASE_URL`.
+- Report tabs for summary, extracted clauses, risk evidence, matrix scores, and recommendation.
+- SQL-backed conversation history scoped by contract and thread; explicit previous-question recall returns the exact latest user turn.
+- Duplicate file detection: a previously completed report is returned for an identical uploaded contract.
 
-## Why this satisfies the brief
+## Correctness guardrails
 
-**Expected workflow** — `ingest_node (SEQ)` → `[extract_node ⟂ risk_node] (PAR, per section)` →
-`summarize_node (SEQ)`, implemented as an actual LangGraph `StateGraph` with the `Send` API for
-per-section fan-out (see `backend/app/graph/build_graph.py`). Extraction and risk-flagging are
-dispatched from the *same* conditional edge, so they run in the same LangGraph superstep — genuinely
-parallel, neither agent waits on the other.
+LLM output is treated as untrusted and validated before it becomes report data:
 
-**Expected stack** — FastAPI backend, React frontend, a SQL database with embeddings stored alongside
-the template/precedent library and internal risk playbook, RAG over those sources, LangGraph in
-place of CrewAI (explicitly allowed as an equivalent per the brief).
+- Extracted clause spans must map back to the analyzed section; copied precedent text and vague snippets are rejected.
+- Playbook rules with literal trigger patterns are always included even if semantic top-k retrieval would omit them.
+- A risk is emitted only when its playbook pattern matches the section text. Severity, rationale, rule ID, and evidence come from the matched playbook rule and source section.
+- Contract-wide absence rules are handled by the merged clause/absence analysis rather than being guessed from one section.
+- Short numbered clauses retain their own section heading so risk citations do not inherit the previous clause's reference.
+- The risk banner and contract-status label both account for multiple high-severity findings.
+- The executive summary only receives structured metadata, validated clauses, risks, absence flags, and the deterministic risk matrix.
+- Provider responses must be valid JSON; malformed responses are retried and provider/model failures proceed through the configured fallback chain.
 
-**Evaluation rubric**
-- *Clause Extraction Accuracy (35%)* — `extract_node` grounds every extraction in retrieved
-  precedent examples and only reports a category it finds verbatim evidence for in that section.
-- *Risk-Flagging Precision (40%)* — `risk_node` may only flag a risk it can tie to a specific,
-  retrieved `playbook_rule_id` — never a generic notion of "legal risk." This is the single biggest
-  lever against false positives (the brief's key challenge #3).
-- *Summary Faithfulness (25%)* — `summarize_node`'s narrative LLM call only ever sees the already-
-  extracted clauses/risks/metadata, never the raw contract text again, and the risk matrix +
-  recommendation are computed **deterministically in code** (`recommendation.py`), not asked of the
-  model — nothing for it to hallucinate there.
+## Architecture
 
-## Repo layout
-
+```text
+PDF or text
+    |
+    v
+ingest_node (sequential)
+    |
+    +--> extract_node per section (parallel, precedent-grounded LLM extraction)
+    |
+    +--> risk_node per section (parallel, retrieved playbook-pattern evaluation)
+    |
+    v
+summarize_node (sequential structured summary + deterministic scoring)
+    |
+    v
+SQLite/PostgreSQL report, evidence, execution record, and conversation history
 ```
-backend/                FastAPI + LangGraph + embedding-backed RAG
+
+The graph is assembled in `backend/app/graph/build_graph.py` with LangGraph `Send` fan-out. Extraction and risk tasks are dispatched from the same graph superstep and are merged before summarization. Parallel model work is bounded to respect provider rate limits.
+
+## Repository layout
+
+```text
+backend/
   app/
-    main.py             FastAPI app, CORS, startup DB init
-    config.py            settings incl. model list + fallback chain
-    domain.py             clause categories, risk dimensions, recommendation codes
-    models.py            SQLAlchemy models (Contract, Clause, RiskFlag, PlaybookRule, Precedent, ...)
-    schemas.py           Pydantic request/response models
-    seed_data.py          starter risk playbook + precedent library content
-    services/
-      document_parser.py  PyMuPDF ingestion + heading-based section splitting
-    embeddings.py        local sentence-transformers (BAAI/bge-small-en-v1.5, zero-cost)
-    retrieval.py          cosine-similarity search over playbook rules + precedents
-    llm_client.py         NVIDIA/OpenAI-compatible chat client, JSON retries, model fallback chain
-      recommendation.py     deterministic risk-matrix + recommendation engine
-      qa.py                 grounded follow-up Q&A, backed by conversation_messages table
-    graph/
-      state.py             LangGraph state incl. operator.add reducers for parallel fan-in
-      nodes.py             ingest_node, extract_node, risk_node, summarize_node
-      build_graph.py        StateGraph assembly with Send-based PAR fan-out
-    routers/               contracts (analyze/executions), chat (ask), models, health
-  seed.py                run once to embed + load the playbook/precedent library
+    graph/                 LangGraph state, nodes, and graph assembly
+    routers/               contracts, chat, models, and health APIs
+    services/              parsing, embeddings, retrieval, LLM, QA, scoring
+    config.py              environment-backed settings and model catalog
+    database.py            SQLAlchemy engine/session initialization
+    domain.py              clause categories and risk dimensions
+    models.py              contracts, sections, clauses, risks, executions, chat
+    schemas.py             API request/response schemas
+    seed_data.py           20 playbook rules and 10 precedent examples
+  tests/                   backend regression and correctness tests
   requirements.txt
-  .env.example
-  Dockerfile
-
-frontend/                React + TypeScript + Vite
+  seed.py                  initializes embeddings, playbook rules, and precedents
+frontend/
   src/
-    components/
-      ModelSelector.tsx    NVIDIA model dropdown, defaults to Llama 3.1 8B
-      UploadPanel.tsx       drag/drop PDF or paste text
-      ReportView.tsx         recommendation banner + tabs (summary/clauses/risks)
-      ClauseTable.tsx, RiskList.tsx, QAPanel.tsx
-    api.ts, types.ts
-  Dockerfile
-
-sample-contracts/
-  sample_vendor_agreement.txt   deliberately contains several playbook red flags for demo/testing
-
+    components/            upload, model selection, report, risk, clause, QA UI
+    api.ts                 frontend API client
+    types.ts               shared frontend response types
+  package.json
+sample-contracts/          15-contract evaluation pack plus a focused sample
+README.md
 ```
 
-## Running it
+## Prerequisites
+
+- Python 3.10 or newer
+- Node.js 18 or newer and npm
+- An NVIDIA Build API key from [build.nvidia.com](https://build.nvidia.com/)
+- Internet access on first setup to download Python packages and the local embedding model
+
+No database server, container runtime, or Docker image is needed for the default setup.
+
+## Native setup
+
+Clone and enter the repository:
 
 ```bash
-# 1. Backend
+git clone https://github.com/Revanth2074/mike-ross-contract-assistant.git
+cd mike-ross-contract-assistant
+```
+
+### Backend — Windows PowerShell
+
+```powershell
 cd backend
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env   # set NVIDIA_API_KEY
-python seed.py
-uvicorn app.main:app --reload
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
 
-# 2. Frontend (separate terminal)
+Open `backend/.env` and replace the NVIDIA placeholder with your real key:
+
+```dotenv
+NVIDIA_API_KEY=nvapi_your-key-here
+```
+
+Never commit `.env`; it is ignored by Git. Then seed and start the API:
+
+```powershell
+python seed.py
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+### Backend — macOS/Linux
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+# Edit .env and set NVIDIA_API_KEY.
+python seed.py
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+The application recognizes 15 clause categories. `seed.py` downloads the embedding model on first use and loads 20 playbook rules plus 10 precedents into the configured database.
+
+### Frontend — separate terminal
+
+```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-The local default uses SQLite (`backend/mike_ross.db`), so no database server
-or container is needed. Set `DATABASE_URL` to a PostgreSQL URL only when you
-want a shared deployment database.
+Open [http://localhost:5173](http://localhost:5173). Vite proxies `/api` requests to the backend at `http://localhost:8000`.
 
-Then open http://localhost:5173, pick a model (defaults to Llama 3.1 8B on NVIDIA), and upload
-`sample-contracts/sample_vendor_agreement.txt` to see a full run — it's written to trip several of
-the seeded playbook rules (unlimited liability, 15-day auto-renewal notice, one-sided indemnification,
-10-day payment terms with 3%/month interest, "as-is" warranty disclaimer).
+## Using the application
 
-## Model selection & fallback
+1. Choose an NVIDIA model; Llama 3.1 8B is the default.
+2. Upload a searchable `.pdf`/`.txt` file or select **Paste text instead**.
+3. Review the recommendation, summary, extracted clauses, evidence, and risk matrix.
+4. Ask source-specific follow-up questions such as “Why was termination flagged?”
+5. Ask “What was my immediately previous question?” to verify exact thread recall.
 
-The frontend's model dropdown (`GET /api/v1/models`) is populated from `Settings.available_models`
-in `backend/app/config.py`. **Llama 3.1 8B** (`meta/llama-3.1-8b-instruct`) on NVIDIA Build is the
-default. Whatever the user picks is sent per-request; if that model's call fails, `call_json_llm()`
-automatically retries the configured NVIDIA fallback chain, so a single model outage does not end a run.
+Try `sample-contracts/sample_vendor_agreement.txt` for a focused red-flag demo or use the 15-file pack described in `sample-contracts/MANIFEST.md` for broader evaluation.
 
-Update the model list in `config.py` (or `DEFAULT_FALLBACK_MODELS` in `.env`) if any of these free
-IDs are retired — check https://build.nvidia.com for current availability.
+## Configuration
 
-## Known limitations / next steps
+All settings are environment-backed; the complete template is `backend/.env.example`.
 
-- Section-boundary detection is heading-based with a fixed-size fallback — works well on
-  numbered/ALL-CAPS contract formats, less so on heavily stylized or scanned-image PDFs (no OCR yet).
-- The playbook and precedent library in `seed_data.py` are a starter set (15 clause categories,
-  ~19 rules) — a real deployment would load the legal team's actual playbook.
-- Conversation memory is a plain SQL table rather than LangGraph's `PostgresSaver`
-  checkpointer — simpler and reliable for this scope; swapping in `PostgresSaver` is the natural
-  upgrade if the Q&A flow needs to become a full graph of its own.
-- No RAGAS harness is wired in yet; `summary faithfulness` should be evaluated by running RAGAS's
-  faithfulness metric against `execution.result.summary` using `clauses` + `risks` as the retrieved
-  context.
+| Variable | Default | Purpose |
+|---|---|---|
+| `NVIDIA_API_KEY` | empty | Required for the default/fallback NVIDIA models |
+| `NVIDIA_BASE_URL` | `https://integrate.api.nvidia.com/v1` | NVIDIA OpenAI-compatible endpoint |
+| `DEFAULT_MODEL` | `meta/llama-3.1-8b-instruct` | Primary model when the UI does not override it |
+| `DEFAULT_FALLBACK_MODELS` | NVIDIA 70B, then Nemotron 49B | Ordered automatic fallback models |
+| `DATABASE_URL` | `sqlite:///./mike_ross.db` | SQLAlchemy database URL |
+| `EMBEDDING_MODEL` | `BAAI/bge-small-en-v1.5` | Local sentence-transformer model |
+| `CORS_ORIGINS` | localhost ports 5173 and 3000 | Allowed browser origins |
+| `MAX_UPLOAD_MB` | `15` | Maximum uploaded file size |
+| `LOG_LEVEL` | `INFO` | Application log level |
+
+Groq, Gemini, and Mistral credentials/endpoints remain optional alternate-provider configuration. The default model list and fallback chain use NVIDIA Build.
+
+## API reference
+
+FastAPI exposes interactive OpenAPI documentation at [http://localhost:8000/docs](http://localhost:8000/docs) while the backend is running.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/health` | Service health check |
+| `GET` | `/api/v1/models` | UI model options and fallback order |
+| `POST` | `/api/v1/contracts/analyze` | Analyze pasted contract text |
+| `POST` | `/api/v1/contracts/analyze-file` | Analyze a searchable PDF or text file |
+| `GET` | `/api/v1/contracts/executions` | List up to 50 recent executions |
+| `GET` | `/api/v1/contracts/executions/{execution_id}` | Fetch one execution/report |
+| `POST` | `/api/v1/chat/ask` | Ask a grounded follow-up question |
+
+## Validation
+
+Run the complete backend regression suite from `backend/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+macOS/Linux equivalent:
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+The current suite contains 17 tests covering graph concurrency, embeddings, NVIDIA routing, source-span extraction, risk-rule enforcement, semantic/literal retrieval, section citations, recommendation consistency, conversation recall, timestamp compatibility, and schemas.
+
+Build the frontend from `frontend/`:
+
+```bash
+npm run build
+```
+
+The repaired workflow was also verified in the browser with the synthetic contract used during QA: the final report contained seven source-backed clauses, exactly three expected risks, correct section references, consistent high-risk labels, a grounded contract answer, and exact previous-question recall.
+
+## Known limitations
+
+- Scanned/image-only PDFs need OCR before upload; the parser currently requires an extractable text layer.
+- Heading-based section detection has a fixed-size fallback and may need tuning for unusually formatted documents.
+- The bundled playbook and precedents are demonstration content, not a substitute for an organization's approved legal standards.
+- Absence/policy rules without a literal trigger are reported through contract-wide absence analysis; they are not guessed from individual sections.
+- Conversation memory stores the latest 20 messages supplied to the model; explicit previous-question recall is deterministic.
+- There is no RAGAS evaluation harness yet. The sample pack is a starting point, but production evaluation should use expert-annotated contracts and measure extraction accuracy, risk precision/recall, and summary faithfulness.
+- SQLite is suitable for a local demo. A shared deployment should use PostgreSQL, managed secrets, authentication/authorization, migrations, backups, and operational monitoring.

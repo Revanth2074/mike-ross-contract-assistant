@@ -1,0 +1,70 @@
+CLOUD HOSTING AND INFRASTRUCTURE SERVICES AGREEMENT
+
+This Cloud Hosting and Infrastructure Services Agreement ("Agreement") is made effective
+August 5, 2025, between Ledgerline Payments Inc. ("Customer") and Orbital Compute Networks Ltd.
+("Provider").
+
+1. SERVICES
+Provider shall provide dedicated cloud compute, storage, and networking infrastructure hosting
+Customer's payment-processing platform, as described in Schedule A.
+
+2. TERM
+This Agreement has an initial term of thirty-six (36) months and automatically renews for
+successive twenty-four (24) month terms unless either party provides written notice of
+non-renewal at least fifteen (15) days before the end of the then-current term.
+
+3. FEES
+Customer shall pay Provider's fees as set forth in Schedule A within seven (7) days of invoice.
+Late payments accrue interest at 2% per month.
+
+4. LIMITATION OF LIABILITY
+PROVIDER'S TOTAL LIABILITY UNDER THIS AGREEMENT, WHETHER ARISING IN CONTRACT, TORT, OR OTHERWISE,
+SHALL BE UNLIMITED, INCLUDING FOR ANY DATA LOSS, SERVICE OUTAGE, OR SECURITY INCIDENT.
+
+5. INDEMNIFICATION
+Customer shall indemnify, defend, and hold harmless Provider from any and all third-party claims
+arising from Customer's use of the hosted infrastructure, including claims relating to the data
+processed by Customer's platform, regardless of Provider's own acts or omissions.
+
+6. TERMINATION
+Provider may terminate this Agreement or suspend Services immediately for any reason, including
+non-payment, without prior notice. Customer may terminate only for uncured material breach
+following ninety (90) days' written notice.
+
+7. DATA PROTECTION
+Provider will implement reasonable security measures for hosted infrastructure. In the event of a
+security incident affecting Customer's data, Provider shall notify Customer within thirty (30)
+days of confirming the incident.
+
+8. SERVICE LEVELS
+Provider targets 99% uptime for hosted infrastructure, measured quarterly. No service credits,
+refunds, or other remedies are provided for downtime below this target.
+
+9. CONFIDENTIALITY
+Each party shall protect the other's confidential information disclosed under this Agreement
+using reasonable care.
+
+10. WARRANTY
+INFRASTRUCTURE IS PROVIDED "AS-IS" AND "AS AVAILABLE." PROVIDER DISCLAIMS ALL WARRANTIES OF ANY
+KIND, WHETHER EXPRESS OR IMPLIED.
+
+11. GOVERNING LAW
+This Agreement is governed by the laws of the Cayman Islands.
+
+12. DISPUTE RESOLUTION
+Any dispute shall be resolved through binding arbitration seated in George Town, Cayman Islands.
+Both parties waive the right to a jury trial and to bring or participate in a class action.
+
+13. ASSIGNMENT
+Provider may assign this Agreement or subcontract hosting to any third-party data center operator
+without Customer's consent.
+
+14. INSURANCE REQUIREMENTS
+Provider represents that it maintains commercial insurance appropriate to its business but does
+not specify coverage types or amounts under this Agreement.
+
+IN WITNESS WHEREOF, the parties have executed this Agreement.
+
+Ledgerline Payments Inc.                      Orbital Compute Networks Ltd.
+By: _______________________                   By: _______________________
+Name: S. Berkowitz, CTO                        Name: A. Featherstone, Director

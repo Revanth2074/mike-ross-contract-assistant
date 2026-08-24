@@ -1,0 +1,74 @@
+TELECOMMUNICATIONS AND CONNECTIVITY SERVICES AGREEMENT
+
+This Telecommunications and Connectivity Services Agreement ("Agreement") is made effective
+December 1, 2025, between Fernbrook Hospital Network ("Customer") and Latticework
+Telecommunications Corp. ("Carrier").
+
+1. SERVICES
+Carrier shall provide dedicated fiber connectivity and voice-over-IP telephony services linking
+Customer's six (6) facility locations, as described in Schedule A.
+
+2. TERM
+This Agreement has an initial term of sixty (60) months from the service activation date. The
+Agreement automatically renews for successive twelve (12) month terms unless either party
+provides written notice of non-renewal at least ninety (90) days before the end of the
+then-current term.
+
+3. FEES
+Customer shall pay a fixed monthly recurring charge of $61,000, due within thirty (30) days of
+invoice, plus a one-time installation fee of $95,000 payable upon activation.
+
+4. LIMITATION OF LIABILITY
+Carrier's aggregate liability under this Agreement shall not exceed the fees paid by Customer in
+the six (6) months preceding the claim, except for liability arising from Carrier's failure to
+maintain the insurance required under Section 12.
+
+5. INDEMNIFICATION
+Carrier shall indemnify Customer against third-party claims arising from Carrier's negligent
+installation or maintenance of the network equipment. Customer shall indemnify Carrier against
+claims arising from Customer's misuse of the Services in violation of applicable law.
+
+6. TERMINATION
+Either party may terminate this Agreement for uncured material breach following thirty (30) days'
+written notice. Early termination by Customer without cause prior to the end of the initial term
+requires payment of an early termination fee equal to 50% of the remaining monthly recurring
+charges.
+
+7. SERVICE LEVELS
+Carrier guarantees 99.99% network uptime measured monthly, excluding scheduled maintenance windows
+with at least 72 hours' advance notice. For each 0.1% of downtime below this commitment in a given
+month, Customer receives a service credit equal to 3% of that month's recurring charge, up to a
+maximum credit of 50%.
+
+8. CONFIDENTIALITY
+Each party shall protect the other's confidential information, including network configuration
+details and traffic data, and shall not disclose it to third parties except as required by law.
+
+9. DATA PROTECTION
+Carrier shall implement industry-standard security controls to protect data transmitted over the
+network and shall notify Customer within twenty-four (24) hours of becoming aware of any breach
+affecting the confidentiality or integrity of Customer's transmitted data, consistent with
+Customer's obligations as a HIPAA covered entity.
+
+10. WARRANTY
+Carrier warrants that the Services will materially conform to the specifications in Schedule A
+and that installation work will be performed in a professional and workmanlike manner.
+
+11. GOVERNING LAW
+This Agreement is governed by the laws of the State of Ohio.
+
+12. INSURANCE REQUIREMENTS
+Carrier shall maintain commercial general liability insurance of not less than $3,000,000 per
+occurrence and technology errors & omissions insurance of not less than $3,000,000 per occurrence
+throughout the term of this Agreement.
+
+13. FORCE MAJEURE
+Neither party is liable for failure to perform due to events beyond its reasonable control,
+including natural disaster, government action, or widespread infrastructure failure, provided
+prompt notice is given and reasonable efforts to restore Services are made.
+
+IN WITNESS WHEREOF, the parties have executed this Agreement.
+
+Fernbrook Hospital Network                    Latticework Telecommunications Corp.
+By: _______________________                   By: _______________________
+Name: O. Whitcombe, CIO                        Name: J. Marsh, VP Enterprise Accounts

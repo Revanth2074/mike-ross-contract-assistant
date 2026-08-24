@@ -1,0 +1,67 @@
+MANAGED IT SERVICES AGREEMENT
+
+This Managed IT Services Agreement ("Agreement") is entered into effective February 3, 2026, by
+and between Coastal Regional Medical Group ("Client") and ByteForge Managed Services LLC
+("Provider").
+
+1. SCOPE OF SERVICES
+Provider shall provide network monitoring, helpdesk support, endpoint management, and patch
+management services for Client's IT environment as described in Schedule A.
+
+2. TERM
+This Agreement begins on the Effective Date and continues for thirty-six (36) months. The
+Agreement renews automatically for additional twelve (12) month periods unless either party
+delivers written notice of termination at least ten (10) days before renewal.
+
+3. FEES
+Client shall pay Provider a flat monthly fee of $18,500, due upon receipt of invoice. Amounts
+unpaid after five (5) days accrue a late fee of 2.5% per month.
+
+4. LIMITATION OF LIABILITY
+PROVIDER'S LIABILITY UNDER THIS AGREEMENT IS UNLIMITED AND SHALL EXTEND TO ALL DIRECT, INDIRECT,
+SPECIAL, AND CONSEQUENTIAL DAMAGES ARISING FROM ANY BREACH, NEGLIGENCE, OR SERVICE FAILURE,
+WITHOUT ANY CAP OR EXCLUSION.
+
+5. INDEMNIFICATION
+Client shall indemnify, defend, and hold harmless Provider, its officers, employees, and
+subcontractors from any and all claims, losses, and liabilities of any kind arising out of or in
+any way connected with the Services, regardless of fault.
+
+6. TERMINATION
+This Agreement may be terminated by Provider immediately for any reason upon written notice.
+Client may terminate only for uncured material breach following ninety (90) days' written notice
+and a sixty (60) day cure period.
+
+7. CONFIDENTIALITY
+Each party shall hold the other's confidential information in confidence. These obligations
+survive termination for one (1) year.
+
+8. DATA PROTECTION
+Provider will take reasonable steps to safeguard Client systems and data. In the event of a
+security incident, Provider will notify Client "as soon as practicable," without a defined
+timeframe.
+
+9. SERVICE LEVELS
+Provider targets a helpdesk response time of four (4) business hours for standard tickets. No
+service credit, refund, or other remedy is available if this target is missed.
+
+10. WARRANTY
+SERVICES ARE PROVIDED "AS-IS." PROVIDER DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+11. GOVERNING LAW
+This Agreement is governed by the laws of the State of Nevada.
+
+12. ASSIGNMENT
+Provider may assign, subcontract, or delegate any or all of its obligations under this Agreement
+to any third party at its sole discretion and without Client's consent.
+
+13. INSURANCE REQUIREMENTS
+Provider represents that it carries commercial general liability insurance but does not guarantee
+any specific coverage amount for the duration of this engagement.
+
+IN WITNESS WHEREOF, the parties have executed this Agreement as of the Effective Date.
+
+Coastal Regional Medical Group                ByteForge Managed Services LLC
+By: _______________________                   By: _______________________
+Name: M. Alvarez, CFO                          Name: T. Reyes, Managing Partner

@@ -1,0 +1,66 @@
+FREIGHT AND LOGISTICS SERVICES AGREEMENT
+
+This Freight and Logistics Services Agreement ("Agreement") is made effective June 2, 2026,
+between Cascadia Home Goods Inc. ("Shipper") and Ironclad Transport Solutions LLC ("Carrier").
+
+1. SERVICES
+Carrier shall provide truckload and less-than-truckload freight transportation services for
+Shipper's goods between the distribution centers listed in Schedule A, on the schedule and rates
+set forth therein.
+
+2. TERM
+This Agreement is effective for a period of twelve (12) months and automatically renews for
+successive twelve (12) month terms unless either party provides written notice of non-renewal at
+least forty-five (45) days before the end of the then-current term.
+
+3. RATES AND PAYMENT
+Shipper shall pay Carrier's rates as set forth in Schedule A within thirty (30) days of receipt of
+a properly documented invoice and proof of delivery.
+
+4. LIMITATION OF LIABILITY
+Carrier's liability for loss or damage to freight in transit is limited to the released value
+stated on the bill of lading, not to exceed $250,000 per shipment, consistent with the Carmack
+Amendment and applicable federal motor carrier regulations.
+
+5. INDEMNIFICATION
+Each party shall indemnify the other against third-party claims arising from its own negligence
+or breach of this Agreement, including claims for cargo damage, personal injury, or property
+damage caused by its personnel or equipment.
+
+6. TERMINATION
+Either party may terminate this Agreement for material breach not cured within fifteen (15) days
+of written notice, or for convenience upon sixty (60) days' written notice.
+
+7. INSURANCE REQUIREMENTS
+Carrier shall maintain cargo insurance of not less than $250,000 per occurrence, commercial
+general liability insurance of not less than $2,000,000 per occurrence, and commercial auto
+liability insurance of not less than $1,000,000 per occurrence, and shall provide certificates of
+insurance naming Shipper as an additional insured upon request.
+
+8. SERVICE LEVELS
+Carrier shall achieve an on-time delivery rate of at least 95% measured monthly across all
+shipments. If the on-time delivery rate falls below 90% for two consecutive months, Shipper may
+terminate this Agreement for cause with fifteen (15) days' notice.
+
+9. CONFIDENTIALITY
+Each party shall keep confidential the other's pricing, volumes, and routing information, and
+shall not disclose such information to competitors of the other party.
+
+10. GOVERNING LAW
+This Agreement is governed by the laws of the State of Washington and applicable U.S. federal
+transportation law.
+
+11. ASSIGNMENT
+Carrier may not subcontract transportation of Shipper's freight to a third-party carrier without
+Shipper's prior written consent, except in the case of equipment breakdown or force majeure.
+
+12. FORCE MAJEURE
+Neither party shall be liable for delay or failure to perform due to causes beyond its reasonable
+control, including severe weather, natural disaster, strikes, or government action, provided the
+affected party gives prompt notice and uses reasonable efforts to mitigate the impact.
+
+IN WITNESS WHEREOF, the parties have executed this Agreement.
+
+Cascadia Home Goods Inc.                      Ironclad Transport Solutions LLC
+By: _______________________                   By: _______________________
+Name: L. Bergstrom, Director of Logistics      Name: D. Petrosyan, VP Operations

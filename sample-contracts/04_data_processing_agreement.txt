@@ -1,0 +1,70 @@
+DATA PROCESSING AGREEMENT
+
+This Data Processing Agreement ("DPA") supplements the Master Services Agreement dated
+November 1, 2025 (the "Principal Agreement") between Solstice Health Analytics Inc. ("Controller")
+and Ferrous Cloud Storage Ltd. ("Processor"), effective as of the same date.
+
+1. DEFINITIONS
+"Personal Data," "Processing," and "Data Subject" have the meanings given under applicable data
+protection law. "Sub-processor" means any third party engaged by Processor to process Personal
+Data on Controller's behalf.
+
+2. SCOPE AND DURATION
+Processor shall process Personal Data only on documented instructions from Controller and only
+for the duration of the Principal Agreement, which has an initial term of eighteen (18) months
+commencing on the Effective Date.
+
+3. FEES
+Processing services under this DPA are included within the fees paid under the Principal
+Agreement; no separate fee applies.
+
+4. SECURITY MEASURES AND DATA PROTECTION
+Processor shall implement appropriate technical and organizational measures, including
+encryption of Personal Data at rest and in transit, role-based access controls, and regular
+penetration testing. Processor shall notify Controller without undue delay, and in any event
+within twenty-four (24) hours, of becoming aware of a Personal Data breach, and shall provide all
+information reasonably necessary for Controller to meet its own notification obligations.
+
+5. SUB-PROCESSORS
+Processor may engage Sub-processors only with Controller's prior written authorization and shall
+impose data protection obligations on each Sub-processor no less protective than those in this
+DPA. Processor remains fully liable for the performance of its Sub-processors.
+
+6. LIMITATION OF LIABILITY
+Each party's liability arising out of this DPA is subject to the limitation of liability set
+forth in Section 9 of the Principal Agreement, except that liability for a Personal Data breach
+caused by Processor's failure to implement the security measures required herein is not subject
+to that cap.
+
+7. INDEMNIFICATION
+Processor shall indemnify Controller against fines, penalties, and third-party claims arising
+from Processor's failure to comply with this DPA or applicable data protection law.
+
+8. CONFIDENTIALITY
+Processor shall ensure that personnel authorized to process Personal Data are subject to
+confidentiality obligations, whether contractual or statutory, and shall limit access to Personal
+Data to personnel with a genuine need to know.
+
+9. AUDIT RIGHTS
+Controller may audit Processor's compliance with this DPA no more than once per twelve-month
+period, upon thirty (30) days' notice, or immediately following a confirmed Personal Data breach.
+
+10. TERMINATION AND DATA RETURN
+Upon termination of the Principal Agreement, Processor shall, at Controller's election, return or
+securely delete all Personal Data within sixty (60) days, except to the extent retention is
+required by law.
+
+11. GOVERNING LAW
+This DPA is governed by the laws of the State of Massachusetts, consistent with the governing law
+provision of the Principal Agreement.
+
+12. INSURANCE REQUIREMENTS
+Processor shall maintain cyber-liability insurance of not less than $5,000,000 per occurrence for
+the duration of the Principal Agreement and any period during which Processor retains Personal
+Data thereafter.
+
+IN WITNESS WHEREOF, the parties have executed this DPA as of the Effective Date.
+
+Solstice Health Analytics Inc.                Ferrous Cloud Storage Ltd.
+By: _______________________                   By: _______________________
+Name: P. Nakamura, Chief Privacy Officer       Name: G. Whitfield, VP Compliance

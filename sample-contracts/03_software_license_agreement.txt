@@ -1,0 +1,65 @@
+SOFTWARE LICENSE AGREEMENT
+
+This Software License Agreement ("Agreement") is made as of January 9, 2026, by and between
+Granite Peak Manufacturing Co. ("Licensee") and Vantage Industrial Systems Corp. ("Licensor").
+
+1. GRANT OF LICENSE
+Licensor grants Licensee a perpetual, non-exclusive, non-transferable license to install and use
+the Licensor's Production Planning Suite software ("Software") on up to fifty (50) workstations
+at Licensee's manufacturing facility in Akron, Ohio.
+
+2. LICENSE FEES AND MAINTENANCE
+Licensee shall pay a one-time license fee of $240,000 within thirty (30) days of the Effective
+Date, plus an annual maintenance and support fee equal to 18% of the license fee, payable each
+anniversary of the Effective Date.
+
+3. LIMITATION OF LIABILITY
+Licensor's total liability under this Agreement, whether in contract, tort, or otherwise, shall
+not exceed the total license and maintenance fees paid by Licensee in the preceding twelve (12)
+months. Neither party shall be liable for consequential, incidental, or punitive damages.
+
+4. INDEMNIFICATION
+Licensor shall defend and indemnify Licensee against third-party claims that the Software
+infringes a valid patent, copyright, or trade secret, provided Licensee promptly notifies
+Licensor and allows Licensor to control the defense.
+
+5. TERMINATION
+Licensor may terminate this Agreement if Licensee fails to pay maintenance fees and does not cure
+within fifteen (15) days of written notice. Upon termination of maintenance, Licensee's license to
+use the then-current version of the Software survives, but Licensee is no longer entitled to
+updates or support.
+
+6. CONFIDENTIALITY
+Both parties agree to protect each other's confidential information disclosed in connection with
+this Agreement, using reasonable care, for a period of five (5) years following disclosure.
+
+7. INTELLECTUAL PROPERTY
+The Software and all related intellectual property rights remain the exclusive property of
+Licensor. No title or ownership in the Software is transferred to Licensee under this Agreement.
+
+8. WARRANTY
+Licensor warrants that the Software will perform substantially in accordance with its
+documentation for ninety (90) days following delivery. Licensor's sole obligation for breach of
+this warranty is to repair or replace the non-conforming Software.
+
+9. SERVICE LEVELS
+Licensor will use commercially reasonable efforts to respond to critical support tickets within
+one (1) business day and to provide a workaround or fix within five (5) business days.
+
+10. GOVERNING LAW
+This Agreement is governed by the laws of the State of Ohio.
+
+11. DISPUTE RESOLUTION
+Any dispute shall be submitted to binding arbitration under the rules of the American Arbitration
+Association, seated in Columbus, Ohio.
+
+12. CHANGE MANAGEMENT
+Licensor may release updates and patches to the Software from time to time. Major version
+upgrades that require additional fees will be offered separately and are not included under the
+maintenance fee.
+
+IN WITNESS WHEREOF, the parties have executed this Agreement as of the Effective Date.
+
+Granite Peak Manufacturing Co.                Vantage Industrial Systems Corp.
+By: _______________________                   By: _______________________
+Name: R. Halvorsen, Plant Director             Name: C. Yamamoto, VP Sales

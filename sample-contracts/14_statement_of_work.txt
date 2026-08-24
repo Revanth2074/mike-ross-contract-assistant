@@ -1,0 +1,68 @@
+STATEMENT OF WORK NO. 3
+
+This Statement of Work ("SOW") is issued pursuant to, and incorporates by reference, the Master
+Services Agreement dated January 15, 2025 (the "MSA") between Overlook Insurance Holdings Inc.
+("Client") and Pathwright Systems Integration LLC ("Vendor"). Capitalized terms not defined in
+this SOW have the meanings given in the MSA.
+
+1. PROJECT DESCRIPTION
+Vendor shall design, build, and migrate Client's claims-intake workflow from its legacy on-premise
+system to Client's cloud case-management platform, as detailed in the technical specification
+attached as Attachment 1.
+
+2. TERM
+This SOW commences on May 1, 2026 and is expected to conclude no later than November 30, 2026,
+subject to the milestone schedule in Attachment 2. This SOW terminates automatically upon final
+acceptance of all deliverables or upon termination of the MSA, whichever occurs first.
+
+3. FEES
+Client shall pay Vendor a fixed project fee of $680,000, payable in five (5) milestone-based
+installments as set forth in Attachment 2, within thirty (30) days of Client's written acceptance
+of each milestone.
+
+4. LIMITATION OF LIABILITY
+This SOW is subject to the limitation of liability provision in Section 8 of the MSA, capping
+each party's aggregate liability at the total fees paid under this SOW in the twelve (12) months
+preceding the claim.
+
+5. ACCEPTANCE CRITERIA
+Each milestone deliverable shall be deemed accepted unless Client provides written notice of
+material non-conformance with the specification within ten (10) business days of delivery. Vendor
+shall have fifteen (15) business days to remediate any rejected deliverable.
+
+6. CHANGE MANAGEMENT
+Any change to the scope, timeline, or fees described in this SOW must be documented in a written
+Change Order signed by an authorized representative of each party before Vendor performs the
+changed work. Client-requested changes that materially increase scope may result in a
+corresponding fee and timeline adjustment as specified in the Change Order.
+
+7. PERSONNEL
+Vendor shall assign a dedicated project lead and shall not replace key personnel identified in
+Attachment 3 without Client's prior written consent, except in the case of resignation or
+extended leave.
+
+8. TERMINATION
+Either party may terminate this SOW for convenience upon thirty (30) days' written notice, subject
+to payment for all work performed and accepted through the termination date, consistent with the
+termination provisions of the MSA.
+
+9. CONFIDENTIALITY
+The confidentiality obligations of Section 6 of the MSA apply to all information exchanged in
+connection with this SOW, including Client's claims data, workflow designs, and system
+architecture.
+
+10. INTELLECTUAL PROPERTY
+Upon full payment, Client owns all custom configurations and workflow designs developed
+specifically for Client under this SOW. Vendor retains ownership of its pre-existing frameworks,
+accelerators, and reusable code libraries used to deliver the project.
+
+11. SERVICE LEVELS
+During the post-migration stabilization period (thirty (30) days following go-live), Vendor shall
+respond to critical defects within four (4) hours and provide a fix or workaround within
+twenty-four (24) hours.
+
+IN WITNESS WHEREOF, the parties have executed this Statement of Work.
+
+Overlook Insurance Holdings Inc.              Pathwright Systems Integration LLC
+By: _______________________                   By: _______________________
+Name: C. Renaud, VP Claims Technology          Name: I. Okoro, Engagement Director

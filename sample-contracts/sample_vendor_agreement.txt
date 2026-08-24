@@ -1,0 +1,78 @@
+MASTER SERVICES AGREEMENT
+
+This Master Services Agreement ("Agreement") is entered into as of March 1, 2026 (the "Effective Date")
+by and between Acme Logistics Inc., a Delaware corporation ("Customer"), and Nimbus Data Solutions LLC,
+a California limited liability company ("Vendor").
+
+1. DEFINITIONS
+"Services" means the cloud data-processing services described in the applicable Order Form. "Customer
+Data" means data submitted by Customer to the Services.
+
+2. SERVICES AND TERM
+Vendor shall provide the Services described in each Order Form. This Agreement shall commence on the
+Effective Date and continue for an initial term of twelve (12) months. This Agreement shall automatically
+renew for successive twelve (12) month terms unless either party provides written notice of non-renewal
+at least fifteen (15) days prior to the end of the then-current term.
+
+3. PAYMENT TERMS
+Customer shall pay all fees within ten (10) days of the invoice date. Any amount not paid when due shall
+accrue interest at a rate of 3% per month until paid in full.
+
+4. LIMITATION OF LIABILITY
+IN NO EVENT SHALL VENDOR'S LIABILITY UNDER THIS AGREEMENT BE LIMITED. Vendor's total liability arising
+out of or related to this Agreement shall be unlimited and shall include all direct, indirect, incidental,
+and consequential damages of any kind.
+
+5. INDEMNIFICATION
+Customer shall indemnify, defend, and hold harmless Vendor, its officers, directors, and employees from
+and against any and all claims, damages, losses, and expenses (including reasonable attorneys' fees)
+arising out of or related to Customer's use of the Services.
+
+6. TERMINATION
+Either party may terminate this Agreement immediately upon written notice if the other party materially
+breaches this Agreement and fails to cure such breach within ten (10) days.
+
+7. CONFIDENTIALITY
+Each party agrees to protect the other party's confidential information using the same degree of care it
+uses for its own confidential information. These confidentiality obligations shall survive termination of
+this Agreement for a period of six (6) months.
+
+8. DATA PROTECTION
+Vendor will use commercially reasonable efforts to protect Customer Data. In the event of a data breach
+affecting Customer Data, Vendor shall notify Customer within thirty (30) days of discovering the breach.
+
+9. INTELLECTUAL PROPERTY
+All software, tools, and methodologies used by Vendor to provide the Services, including any custom
+work product developed for Customer under this Agreement, shall remain the sole and exclusive property
+of Vendor.
+
+10. SERVICE LEVELS
+Vendor will use commercially reasonable efforts to maintain high availability of the Services. Vendor
+targets 99% uptime measured monthly.
+
+11. GOVERNING LAW
+This Agreement shall be governed by the laws of the State of Delaware.
+
+12. DISPUTE RESOLUTION
+Any dispute arising out of this Agreement shall be resolved through binding arbitration administered by
+the American Arbitration Association. Both parties waive any right to a jury trial or to participate in
+a class action related to this Agreement.
+
+13. ASSIGNMENT
+Vendor may assign this Agreement, in whole or in part, to any third party without Customer's prior
+written consent.
+
+14. WARRANTY
+THE SERVICES ARE PROVIDED "AS-IS" WITHOUT WARRANTIES OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING
+BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
+
+15. CHANGE MANAGEMENT
+Vendor may modify the Services from time to time. Material changes to the Services will be communicated
+to Customer via email.
+
+IN WITNESS WHEREOF, the parties have executed this Agreement as of the Effective Date.
+
+Acme Logistics Inc.                          Nimbus Data Solutions LLC
+By: _______________________                  By: _______________________
+Name: J. Whitfield                            Name: R. Alvarez
+Title: VP Procurement                         Title: CEO

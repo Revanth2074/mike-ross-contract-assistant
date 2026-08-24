@@ -1,0 +1,91 @@
+SOFTWARE-AS-A-SERVICE SUBSCRIPTION AGREEMENT
+
+This SaaS Subscription Agreement ("Agreement") is made effective as of April 14, 2026 (the
+"Effective Date") between Meridian Freight Brokers Inc., a Texas corporation ("Customer"), and
+Larkspur CRM Technologies Inc., a Delaware corporation ("Provider").
+
+1. DEFINITIONS
+"Subscription Services" means Provider's cloud-based customer relationship management platform,
+including all associated APIs, dashboards, and reporting tools. "Order Form" means the ordering
+document referencing this Agreement and specifying the subscribed plan, seat count, and fees.
+
+2. SUBSCRIPTION AND TERM
+Provider grants Customer a non-exclusive, non-transferable right to access the Subscription
+Services during the Subscription Term specified in the applicable Order Form. The initial term
+is twenty-four (24) months from the Effective Date. Thereafter, this Agreement renews
+automatically for successive twelve (12) month terms unless either party gives written notice of
+non-renewal at least sixty (60) days before the end of the then-current term.
+
+3. FEES AND PAYMENT
+Customer shall pay the subscription fees set forth in the Order Form in advance on a quarterly
+basis. Invoices are due within thirty (30) days of receipt. Overdue amounts accrue interest at
+1% per month.
+
+4. LIMITATION OF LIABILITY
+Except for breaches of Section 7 (Confidentiality) or Section 9 (Data Protection), each party's
+aggregate liability arising out of this Agreement shall not exceed the total fees paid by
+Customer in the twelve (12) months preceding the event giving rise to the claim. In no event
+shall either party be liable for indirect, incidental, or consequential damages.
+
+5. INDEMNIFICATION
+Provider shall indemnify Customer against third-party claims alleging that the Subscription
+Services infringe a valid U.S. patent or copyright. Customer shall indemnify Provider against
+claims arising from Customer's misuse of the Subscription Services in violation of this
+Agreement. Each party's indemnification obligation is subject to prompt notice and reasonable
+cooperation from the indemnified party.
+
+6. TERMINATION
+Either party may terminate this Agreement for material breach not cured within thirty (30) days
+of written notice. Customer may terminate for convenience with ninety (90) days' written notice;
+Provider shall refund any prepaid, unused fees on a pro-rata basis.
+
+7. CONFIDENTIALITY
+Each party shall protect the other's Confidential Information using at least the same degree of
+care it uses to protect its own confidential information, and in no event less than reasonable
+care. These obligations survive termination of this Agreement for three (3) years.
+
+8. INTELLECTUAL PROPERTY
+Provider retains all right, title, and interest in and to the Subscription Services, including
+all underlying software, documentation, and improvements. Customer retains all right, title, and
+interest in Customer Data.
+
+9. DATA PROTECTION
+Provider shall maintain administrative, technical, and physical safeguards designed to protect
+Customer Data consistent with industry standards, and shall notify Customer without undue delay,
+and in any event within forty-eight (48) hours, of becoming aware of a security incident
+affecting Customer Data. A Data Processing Addendum is incorporated by reference as Exhibit B.
+
+10. SERVICE LEVELS
+Provider shall use commercially reasonable efforts to maintain 99.9% monthly uptime for the
+Subscription Services. If actual uptime in a given month falls below this commitment, Customer
+shall be entitled to service credits as set forth in Exhibit A (Service Level Schedule).
+
+11. CHANGE MANAGEMENT
+Provider may modify features of the Subscription Services from time to time, provided that no
+modification materially reduces the core functionality Customer subscribed to without at least
+thirty (30) days' prior notice.
+
+12. GOVERNING LAW
+This Agreement is governed by the laws of the State of Delaware, without regard to conflict of
+laws principles.
+
+13. DISPUTE RESOLUTION
+The parties shall first attempt in good faith to resolve any dispute through direct negotiation
+between senior representatives. If unresolved within thirty (30) days, either party may pursue
+remedies in the state or federal courts located in Delaware.
+
+14. ASSIGNMENT
+Neither party may assign this Agreement without the other party's prior written consent, except
+that either party may assign this Agreement in connection with a merger, acquisition, or sale of
+substantially all of its assets.
+
+15. INSURANCE REQUIREMENTS
+Provider shall maintain commercial general liability insurance of not less than $1,000,000 per
+occurrence and technology errors & omissions insurance of not less than $2,000,000 per occurrence
+throughout the term of this Agreement.
+
+IN WITNESS WHEREOF, the parties have executed this Agreement as of the Effective Date.
+
+Meridian Freight Brokers Inc.                 Larkspur CRM Technologies Inc.
+By: _______________________                   By: _______________________
+Name: D. Okafor, VP Operations                Name: S. Lindqvist, CRO

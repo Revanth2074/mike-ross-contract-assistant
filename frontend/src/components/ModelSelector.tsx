@@ -22,7 +22,7 @@ export default function ModelSelector({ value, onChange }: Props) {
       .catch(() => {
         // Backend unreachable — fall back to a hardcoded default so the
         // selector still renders something usable.
-        setModels([{ id: "qwen/qwen3.6-27b", label: "Qwen 3.6 27B (Groq · default)", is_default: true }]);
+        setModels([{ id: "meta/llama-3.1-8b-instruct", label: "Llama 3.1 8B (NVIDIA · default)", is_default: true }]);
       });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

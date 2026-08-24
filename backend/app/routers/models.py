@@ -9,7 +9,5 @@ settings = get_settings()
 
 @router.get("", response_model=ModelListResponse)
 def list_models():
-    """Backs the frontend's model dropdown. Ox Alpha is flagged as default;
-    the rest are the automatic fallback chain used if the selected model
-    (or Ox Alpha itself) fails mid-run."""
+    """Return selectable models and the automatic fallback chain."""
     return {"models": settings.available_models, "fallback_chain": settings.fallback_models}

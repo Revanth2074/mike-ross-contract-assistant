@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class AnalyzeTextRequest(BaseModel):
@@ -59,6 +59,8 @@ class PipelineResultOut(BaseModel):
 
 
 class ExecutionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True, protected_namespaces=())
+
     id: str
     contract_id: str
     status: str
@@ -68,10 +70,6 @@ class ExecutionOut(BaseModel):
     node_trace: List[Dict[str, Any]] = []
     result: Optional[PipelineResultOut] = None
     error: Optional[str] = None
-
-    class Config:
-        from_attributes = True
-
 
 class AskRequest(BaseModel):
     contract_id: str

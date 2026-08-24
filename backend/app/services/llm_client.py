@@ -2,9 +2,8 @@
 Multi-provider LLM client (OpenAI-compatible /chat/completions).
 
 Provider chain (in priority order):
-  1. Groq  — llama-3.3-70b-versatile   fast, reliable JSON mode, 1 000 RPD free
-  2. Gemini 2.5 Flash                   long-context fallback if Groq rate-limits
-  3. Mistral Large                       deep reserve tank for heavy iteration
+  1. NVIDIA Build / NIM — Meta Llama 3.1 8B Instruct
+  2. Groq, Gemini, and Mistral — optional alternative providers
 
 All three providers expose an OpenAI-compatible /chat/completions endpoint,
 so the HTTP call shape is identical across the chain — only the base URL and
@@ -56,6 +55,17 @@ def _provider_for(model_id: str) -> Tuple[str, str, str]:
     """
     settings = get_settings()
     mid = model_id.lower()
+
+    # NVIDIA Build / NIM models — served via NVIDIA's OpenAI-compatible endpoint.
+    # Keep this before the legacy provider checks: namespaced IDs such as
+    # meta/llama-3.1-8b-instruct are NVIDIA Build catalog IDs.
+    if mid.startswith(("meta/", "nvidia/", "openai/")):
+        if not settings.NVIDIA_API_KEY:
+            raise LLMCallError(
+                "NVIDIA_API_KEY is not set. Add it to backend/.env — "
+                "get a key at https://build.nvidia.com"
+            )
+        return ("NVIDIA", settings.NVIDIA_BASE_URL, settings.NVIDIA_API_KEY)
 
     # Gemini family — served via Google's OpenAI-compat endpoint
     if mid.startswith("gemini"):

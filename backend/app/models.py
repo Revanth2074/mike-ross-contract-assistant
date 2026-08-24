@@ -1,8 +1,6 @@
 import uuid
 from datetime import datetime
 
-# pgvector dependency removed for local running portability
-# pyrefly: ignore [missing-import]
 from sqlalchemy import (
     Boolean,
     Column,
@@ -14,7 +12,6 @@ from sqlalchemy import (
     Text,
     JSON,
 )
-# pyrefly: ignore [missing-import]
 from sqlalchemy.orm import relationship
 
 from app.config import get_settings

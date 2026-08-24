@@ -3,10 +3,9 @@ RAG retrieval layer. Both agents ground themselves through this module:
   - extract_node -> retrieve_precedents()  (template/precedent library)
   - risk_node    -> retrieve_playbook_rules()  (internal risk playbook)
 
-Using pgvector's cosine-distance operator (`<=>`) directly through
-SQLAlchemy keeps vectors and their metadata (clause_type, severity_band,
-source) in the same Postgres instance the rest of the app already uses —
-no second vector-DB service to run or deploy.
+Embeddings and their metadata stay in the same Postgres instance as the rest
+of the app. The starter corpus is deliberately small, so cosine-distance
+ranking in application code is portable and avoids a separate vector service.
 """
 import numpy as np
 from typing import List

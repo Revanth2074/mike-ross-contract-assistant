@@ -80,4 +80,7 @@ def run_pipeline(contract_id: str, raw_text: str, model: str | None = None) -> d
         "model_used": None,
         "error": None,
     }
-    return app.invoke(initial_state)
+    # Keep extraction and risk analysis parallel while staying under the
+    # provider's free-tier request limit. Without this bound every section
+    # launches both LLM calls at once and an ordinary contract can be rejected.
+    return app.invoke(initial_state, config={"max_concurrency": 2})

@@ -4,9 +4,8 @@ Central configuration. Everything is read from environment variables
 of truth for model names, DB URL, and RAG parameters.
 
 Provider chain:
-  1. Groq          — llama-3.3-70b-versatile  (primary, fast, reliable JSON mode)
-  2. Gemini 2.5 Flash                          (fallback #1, long-context)
-  3. Mistral Large                             (fallback #2, deep reserve)
+  1. NVIDIA Build — Meta Llama 3.1 8B Instruct (primary)
+  2. Groq, Gemini, and Mistral (optional alternatives)
 """
 from functools import lru_cache
 from typing import List
@@ -19,7 +18,11 @@ class Settings(BaseSettings):
 
     APP_NAME: str = "Mike Ross Contract Review Assistant"
 
-    # --- Groq (primary LLM provider) ---
+    # --- NVIDIA Build / NIM (primary, OpenAI-compatible endpoint) ---
+    NVIDIA_API_KEY: str = ""
+    NVIDIA_BASE_URL: str = "https://integrate.api.nvidia.com/v1"
+
+    # --- Groq (optional alternate provider) ---
     GROQ_API_KEY: str = ""
     GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
 
@@ -32,11 +35,13 @@ class Settings(BaseSettings):
     MISTRAL_BASE_URL: str = "https://api.mistral.ai/v1"
 
     # --- Model selection ---
-    DEFAULT_MODEL: str = "qwen/qwen3.6-27b"
-    DEFAULT_FALLBACK_MODELS: str = "gemini-3-flash-preview,mistral-large-latest"
+    DEFAULT_MODEL: str = "meta/llama-3.1-8b-instruct"
+    DEFAULT_FALLBACK_MODELS: str = "meta/llama-3.3-70b-instruct,nvidia/llama-3.3-nemotron-super-49b-v1.5"
 
     # --- Database ---
-    DATABASE_URL: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/mike_ross"
+    # SQLite keeps the local demo self-contained. Set DATABASE_URL to a
+    # PostgreSQL URL when deploying to a shared environment.
+    DATABASE_URL: str = "sqlite:///./mike_ross.db"
 
     # --- Embeddings ---
     EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
@@ -61,31 +66,23 @@ class Settings(BaseSettings):
         """
         Curated model list surfaced in the frontend's model selector.
 
-        Groq — llama-3.3-70b-versatile is the default: fast, reliable JSON
-        mode, and 1 000 RPD gives enough headroom to run the full 15-sample
-        evaluation pass without rationing calls.
-
-        Fallback #1 — Gemini 2.5 Flash: kicks in if Groq rate-limits mid-run;
-        also the better choice for the metadata/summary calls given its long
-        context window.
-
-        Fallback #2 — Mistral Large: deep reserve tank (1B tokens/month) for
-        heavy iteration and testing cycles.
+        The selected models are all available from the NVIDIA Build API, so one
+        NVIDIA_API_KEY can run the whole fallback chain.
         """
         return [
             {
-                "id": "qwen/qwen3.6-27b",
-                "label": "Qwen 3.6 27B (Groq · default)",
+                "id": "meta/llama-3.1-8b-instruct",
+                "label": "Llama 3.1 8B (NVIDIA · default)",
                 "is_default": True,
             },
             {
-                "id": "gemini-3-flash-preview",
-                "label": "Gemini 3 Flash (Google · fallback #1, long-context)",
+                "id": "meta/llama-3.3-70b-instruct",
+                "label": "Llama 3.3 70B (NVIDIA · fallback #1)",
                 "is_default": False,
             },
             {
-                "id": "mistral-large-latest",
-                "label": "Mistral Large (Mistral · fallback #2, reserve)",
+                "id": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+                "label": "Llama 3.3 Nemotron 49B (NVIDIA · fallback #2)",
                 "is_default": False,
             },
         ]

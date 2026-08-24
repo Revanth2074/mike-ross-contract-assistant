@@ -10,10 +10,10 @@ This is a **hybrid rebuild** combining the best parts of two starter repos:
 | From `enterprise-contract-risk-assistant` | From `Contract-Review-Assistant` |
 |---|---|
 | Deterministic recommendation engine & risk-matrix logic (ported to Python, `app/services/recommendation.py`) | Folder shape / FastAPI-first intent — otherwise rebuilt, as it had no working LLM calls, no RAG, and no real analysis logic |
-| OpenRouter-as-LLM-provider pattern | — |
+| OpenAI-compatible LLM-provider pattern | — |
 | The idea of an execution record capturing node status per run | — |
 
-Everything else — the LangGraph parallel/sequential graph, the pgvector RAG layer (missing in both
+Everything else — the LangGraph parallel/sequential graph, the embedding-backed RAG layer (missing in both
 source repos), the internal risk playbook, the frontend model switcher — is new, built specifically
 to satisfy the problem statement's rubric, workflow, and stack requirements below.
 
@@ -25,8 +25,8 @@ per-section fan-out (see `backend/app/graph/build_graph.py`). Extraction and ris
 dispatched from the *same* conditional edge, so they run in the same LangGraph superstep — genuinely
 parallel, neither agent waits on the other.
 
-**Expected stack** — FastAPI backend, React frontend, PostgreSQL (+ `pgvector` extension for the
-vector store), RAG over a template/precedent library and an internal risk playbook, LangGraph in
+**Expected stack** — FastAPI backend, React frontend, a SQL database with embeddings stored alongside
+the template/precedent library and internal risk playbook, RAG over those sources, LangGraph in
 place of CrewAI (explicitly allowed as an equivalent per the brief).
 
 **Evaluation rubric**
@@ -43,7 +43,7 @@ place of CrewAI (explicitly allowed as an equivalent per the brief).
 ## Repo layout
 
 ```
-backend/                FastAPI + LangGraph + pgvector RAG
+backend/                FastAPI + LangGraph + embedding-backed RAG
   app/
     main.py             FastAPI app, CORS, startup DB init
     config.py            settings incl. model list + fallback chain
@@ -53,9 +53,9 @@ backend/                FastAPI + LangGraph + pgvector RAG
     seed_data.py          starter risk playbook + precedent library content
     services/
       document_parser.py  PyMuPDF ingestion + heading-based section splitting
-      embeddings.py        local sentence-transformers (BAAI/bge-small-en-v1.5, zero-cost)
-      retrieval.py          pgvector similarity search over playbook rules + precedents
-      openrouter_client.py  OpenRouter chat-completions client, JSON retries, model fallback chain
+    embeddings.py        local sentence-transformers (BAAI/bge-small-en-v1.5, zero-cost)
+    retrieval.py          cosine-similarity search over playbook rules + precedents
+    llm_client.py         NVIDIA/OpenAI-compatible chat client, JSON retries, model fallback chain
       recommendation.py     deterministic risk-matrix + recommendation engine
       qa.py                 grounded follow-up Q&A, backed by conversation_messages table
     graph/
@@ -71,7 +71,7 @@ backend/                FastAPI + LangGraph + pgvector RAG
 frontend/                React + TypeScript + Vite
   src/
     components/
-      ModelSelector.tsx    OpenRouter model dropdown, defaults to Ox Alpha
+      ModelSelector.tsx    NVIDIA model dropdown, defaults to Llama 3.1 8B
       UploadPanel.tsx       drag/drop PDF or paste text
       ReportView.tsx         recommendation banner + tabs (summary/clauses/risks)
       ClauseTable.tsx, RiskList.tsx, QAPanel.tsx
@@ -81,47 +81,32 @@ frontend/                React + TypeScript + Vite
 sample-contracts/
   sample_vendor_agreement.txt   deliberately contains several playbook red flags for demo/testing
 
-docker-compose.yml        one command: db (pgvector) + backend + frontend
 ```
 
 ## Running it
 
-### Option A — Docker Compose (fastest path to a working demo)
-
 ```bash
-cp backend/.env.example backend/.env
-# edit backend/.env and set OPENROUTER_API_KEY (free key: https://openrouter.ai/keys)
-
-docker compose up --build
-```
-
-- Backend: http://localhost:8000/docs (FastAPI auto-docs)
-- Frontend: http://localhost:5173
-- The backend container runs `seed.py` automatically before starting the API, so the playbook and
-  precedent library are populated on first boot.
-
-### Option B — Run locally without Docker
-
-```bash
-# 1. Postgres with pgvector (any Postgres 16+ with the extension available works)
-createdb mike_ross
-psql mike_ross -c "CREATE EXTENSION IF NOT EXISTS vector"
-
-# 2. Backend
+# 1. Backend
 cd backend
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # set OPENROUTER_API_KEY and DATABASE_URL
+cp .env.example .env   # set NVIDIA_API_KEY
 python seed.py
 uvicorn app.main:app --reload
 
-# 3. Frontend (separate terminal)
+# 2. Frontend (separate terminal)
 cd frontend
 npm install
 npm run dev
 ```
 
-Then open http://localhost:5173, pick a model (defaults to Ox Alpha), and upload
+The local default uses SQLite (`backend/mike_ross.db`), so no database server
+or container is needed. Set `DATABASE_URL` to a PostgreSQL URL only when you
+want a shared deployment database.
+
+Then open http://localhost:5173, pick a model (defaults to Llama 3.1 8B on NVIDIA), and upload
 `sample-contracts/sample_vendor_agreement.txt` to see a full run — it's written to trip several of
 the seeded playbook rules (unlimited liability, 15-day auto-renewal notice, one-sided indemnification,
 10-day payment terms with 3%/month interest, "as-is" warranty disclaimer).
@@ -129,14 +114,12 @@ the seeded playbook rules (unlimited liability, 15-day auto-renewal notice, one-
 ## Model selection & fallback
 
 The frontend's model dropdown (`GET /api/v1/models`) is populated from `Settings.available_models`
-in `backend/app/config.py`. **Ox Alpha** (`stealth/ox-alpha`, a free OpenRouter stealth model with a
-1M-token context window) is the default. Whatever the user picks is sent per-request; if that model's
-call fails (rate limit, 402, outage), `openrouter_client.call_json_llm()` automatically retries down
-the configured fallback chain — `Llama 3.3 70B → DeepSeek V3 → Gemma 3 27B`, all free-tier — so a
-single stealth model being pulled or repriced never breaks a run mid-pipeline.
+in `backend/app/config.py`. **Llama 3.1 8B** (`meta/llama-3.1-8b-instruct`) on NVIDIA Build is the
+default. Whatever the user picks is sent per-request; if that model's call fails, `call_json_llm()`
+automatically retries the configured NVIDIA fallback chain, so a single model outage does not end a run.
 
 Update the model list in `config.py` (or `DEFAULT_FALLBACK_MODELS` in `.env`) if any of these free
-IDs are retired — check https://openrouter.ai/models?max_price=0 for current availability.
+IDs are retired — check https://build.nvidia.com for current availability.
 
 ## Known limitations / next steps
 
@@ -144,7 +127,7 @@ IDs are retired — check https://openrouter.ai/models?max_price=0 for current a
   numbered/ALL-CAPS contract formats, less so on heavily stylized or scanned-image PDFs (no OCR yet).
 - The playbook and precedent library in `seed_data.py` are a starter set (15 clause categories,
   ~19 rules) — a real deployment would load the legal team's actual playbook.
-- Conversation memory is a plain Postgres table rather than LangGraph's `PostgresSaver`
+- Conversation memory is a plain SQL table rather than LangGraph's `PostgresSaver`
   checkpointer — simpler and reliable for this scope; swapping in `PostgresSaver` is the natural
   upgrade if the Q&A flow needs to become a full graph of its own.
 - No RAGAS harness is wired in yet; `summary faithfulness` should be evaluated by running RAGAS's

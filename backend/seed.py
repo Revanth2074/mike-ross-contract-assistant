@@ -3,7 +3,7 @@ Run once after the database is up:
 
     python seed.py
 
-Populates the pgvector-backed playbook_rules and precedents tables. Safe
+Populates the embedding-backed playbook_rules and precedents tables. Safe
 to re-run — it clears and re-inserts both tables each time so the seed
 content always matches app/seed_data.py.
 """
@@ -14,7 +14,7 @@ from app.services.embeddings import embed
 
 
 def main():
-    print("Ensuring pgvector extension + tables exist...")
+    print("Ensuring database tables exist...")
     init_db()
 
     db = SessionLocal()

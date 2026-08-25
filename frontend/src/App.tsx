@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { analyzeFile, analyzeText, getExecution } from "./api";
+import { useState, useEffect } from "react";
+import { analyzeFile, analyzeText, getExecution, getExecutions } from "./api";
 import ModelSelector from "./components/ModelSelector";
 import UploadPanel from "./components/UploadPanel";
 import ReportView from "./components/ReportView";
@@ -11,6 +11,13 @@ export default function App() {
   const [history, setHistory] = useState<ExecutionOut[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getExecutions()
+      .then((data) => setHistory(data))
+      .catch((err) => console.error("Failed to load reviews history:", err));
+  }, []);
+
 
   async function runFile(file: File) {
     setBusy(true);

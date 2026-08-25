@@ -35,6 +35,11 @@ export function getExecution(id: string): Promise<ExecutionOut> {
   return fetch(`${BASE}/contracts/executions/${id}`).then((r) => handle(r));
 }
 
+export function getExecutions(): Promise<ExecutionOut[]> {
+  return fetch(`${BASE}/contracts/executions`).then((r) => handle(r));
+}
+
+
 export function askQuestion(
   contractId: string,
   question: string,

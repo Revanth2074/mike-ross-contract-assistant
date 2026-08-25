@@ -37,7 +37,10 @@ export default function ReportView({ execution, model }: { execution: ExecutionO
   }
 
   const r = execution.result;
-  const s = r.summary;
+  const s = r.summary || {};
+  const clauses = r.clauses || [];
+  const risks = r.risks || [];
+  const metadata = r.metadata || {};
 
   return (
     <div>
@@ -45,7 +48,7 @@ export default function ReportView({ execution, model }: { execution: ExecutionO
         <div>
           <div className="rec-code">{REC_LABELS[r.recommendation] || r.recommendation}</div>
           <p className="muted" style={{ marginTop: 2 }}>
-            Contract status: {r.contract_status.replace("_", " ")} · Model: {execution.model_used || model}
+            Contract status: {(r.contract_status || "").replace("_", " ")} · Model: {execution.model_used || model}
           </p>
         </div>
       </div>
@@ -55,10 +58,10 @@ export default function ReportView({ execution, model }: { execution: ExecutionO
           Summary
         </button>
         <button className={`tab${tab === "clauses" ? " active" : ""}`} onClick={() => setTab("clauses")}>
-          Clauses ({r.clauses.filter((c) => c.present).length}/{r.clauses.length})
+          Clauses ({clauses.filter((c) => c.present).length}/{clauses.length})
         </button>
         <button className={`tab${tab === "risks" ? " active" : ""}`} onClick={() => setTab("risks")}>
-          Risks ({r.risks.length})
+          Risks ({risks.length})
         </button>
       </div>
 
@@ -81,7 +84,7 @@ export default function ReportView({ execution, model }: { execution: ExecutionO
           <div>
             <p className="eyebrow">Metadata</p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
-              {Object.entries(r.metadata).map(([k, v]) => (
+              {Object.entries(metadata).map(([k, v]) => (
                 <div key={k}>
                   <div className="muted" style={{ textTransform: "capitalize" }}>{k.replace("_", " ")}</div>
                   <div style={{ fontSize: 13.5 }}>{v}</div>
@@ -94,13 +97,13 @@ export default function ReportView({ execution, model }: { execution: ExecutionO
 
       {tab === "clauses" && (
         <div className="card">
-          <ClauseTable clauses={r.clauses} />
+          <ClauseTable clauses={clauses} />
         </div>
       )}
 
       {tab === "risks" && (
         <div className="card">
-          <RiskList risks={r.risks} matrix={r.risk_matrix} />
+          <RiskList risks={risks} matrix={r.risk_matrix} />
         </div>
       )}
 
